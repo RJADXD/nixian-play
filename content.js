@@ -129,11 +129,14 @@ const CONTENT = {
      cannotLose: 打不輸(氣血最少剩 1,最後一回合一定收尾)
      noFlee: 不能逃(按逃跑只會出現 fleeText);next: 打完接桃花村的哪一段
      stageFx: 這場關掉哪些舞台特效
+     turns 裡的 art = 這回合換成哪張圖(沒寫就用整場的 art);winArt = 打贏時的圖
+     狼的圖由 assets/src/monsters/make_wolf.py 產生(野狼素材包的像素狼貼在山林小徑的背景上)
      ============================================================ */
   childBattle: {
     location: "囈花田邊",
     enemyName: "餓狼",
-    art: "assets/placeholder/wolf.svg", // 暫代圖,之後換成正式的圖
+    art: "assets/enemy/wolf-growl.webp", // 伏低身子低吼
+    winArt: "assets/enemy/wolf-flee.webp", // 轉身跑回後山
     stageFx: { rune: false },
     playerRealm: "凡人",
     opening: "餓狼壓低身子，一步一步逼近你們的花籃。",
@@ -168,18 +171,21 @@ const CONTENT = {
       },
       {
         telegraph: "餓狼猛地撲了過來！",
+        art: "assets/enemy/wolf-lunge.webp",
         answer: "guard", onWrong: "hp",
         success: "一層淡淡的花光罩住你，狼爪撞在上面彈了開去。",
         fail: "狼爪劃過你的手臂。"
       },
       {
         telegraph: "餓狼繞著你們打轉，突然轉頭撲向雪梅花！",
+        art: "assets/enemy/wolf-circle.webp",
         answer: "attack", onWrong: "hp",
         success: "你衝到她前面揮出樹枝，正好打在牠的鼻子上，牠嗚了一聲往後跳。",
         fail: "你慢了一步，狼爪劃過你的背。"
       },
       {
         telegraph: "餓狼喘著氣，盯著你手上的樹枝，又盯著你們的花籃，還不死心。",
+        art: "assets/enemy/wolf-hurt.webp",
         answer: "stone", onWrong: "hp",
         success: "你撿起石頭用力丟過去，石頭打在牠腳邊，濺起一片泥土，牠嚇得往後縮。",
         fail: "餓狼又往前逼近了一步。"

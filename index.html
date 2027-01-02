@@ -3465,6 +3465,7 @@ function startPrologue(def = CONTENT.prologueBattle) {
     ally: { charge: 0 }
   };
   state.battle.usable = usableTools(state.battle);
+  [P.winArt, ...P.turns.map(t => t.art)].filter(Boolean).forEach(src => { new Image().src = src; }); // 換圖時不要閃一下
   battleLog(P.opening, "enemy");
   battleLog(P.turns[0].telegraph, "enemy");
   state.phase = "prologue";
@@ -4795,18 +4796,20 @@ function renderPrologue() {
   const split = atk && atk.hit && atk.style === "slash"; // 斬中時目標沿刀痕錯開(只有光團這樣演,有圖時整張圖閃一下)
   // 敵人:有圖就放整張圖(角色連背景),沒有就用光團頂著;真身露出的那一刻,金身的兩半疊在上面滑開
   const artDiv = (src, cls) => el("div", { class: cls ? `b-art ${cls}` : "b-art", style: `background-image:url("${src}")` });
+  // 這一刻的圖:打贏有 winArt 就用它,不然用這回合的 art,都沒有就用整場的 art
+  const art = (b.result === "win" && P.winArt) || P.turns[b.turn].art || P.art;
   let enemy;
-  if (!P.art) enemy = [el("div", { class: split ? "b-enemy-art split" : "b-enemy-art" }, split ? [el("i", { class: "half a" }), el("i", { class: "half b" })] : [])];
+  if (!art) enemy = [el("div", { class: split ? "b-enemy-art split" : "b-enemy-art" }, split ? [el("i", { class: "half a" }), el("i", { class: "half b" })] : [])];
   else if (b.trueForm) enemy = fx && fx.reveal
     ? [artDiv(P.trueArt, "fill"), artDiv(P.trueArt, "main"), artDiv(P.art, "shed a"), artDiv(P.art, "shed b"), el("i", { class: "b-reveal-flash" })]
     : [artDiv(P.trueArt, "fill"), artDiv(P.trueArt, "main")];
-  else enemy = [artDiv(P.art, "fill"), artDiv(P.art, "main")];
+  else enemy = [artDiv(art, "fill"), artDiv(art, "main")];
   // 舞台特效(測試切換可以一項一項關掉);沒有敵人圖時都不播
-  const sfx = P.art ? { ...state.stageFx, ...(P.stageFx || {}) } : {}; // 這場關掉的特效(content.js 的 stageFx)
+  const sfx = art ? { ...state.stageFx, ...(P.stageFx || {}) } : {}; // 這場關掉的特效(content.js 的 stageFx)
   const scene = sfx.scene && !b.trueForm ? P.turns[b.turn].scene : null;
   const sceneFresh = scene && b.sceneTurn !== b.turn; // 這回合的預告剛出現:光影從無到有
   b.sceneTurn = b.turn;
-  const layers = sceneLayers(scene, P.art, sceneFresh);
+  const layers = sceneLayers(scene, art, sceneFresh);
   const enterAt = intro ? INTRO[intro].show : 0;
   const cam = el("div", { class: sfx.push && intro ? "b-cam push" : "b-cam" }, [
     el("div", { class: "b-scn" }, [...enemy, ...layers.copies])
